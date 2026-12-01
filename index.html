@@ -216,24 +216,6 @@
         display: flex;
         align-items: center;
       }
-      .ghost {
-        position: absolute;
-        right: 2vw;
-        top: 50%;
-        transform: translateY(-50%);
-        font-family: var(--mono);
-        font-weight: 700;
-        font-size: min(40vw, 84vh);
-        line-height: 1;
-        letter-spacing: -0.06em;
-        color: var(--raise);
-        user-select: none;
-        pointer-events: none;
-      }
-      .ghost em {
-        font-style: normal;
-        color: var(--blue);
-      }
       .hero-copy {
         position: relative;
         z-index: 3;
@@ -244,6 +226,30 @@
         max-width: 1320px;
         margin: 0 auto;
         padding-inline: var(--gut);
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+        align-items: center;
+        gap: clamp(24px, 4vw, 64px);
+      }
+      /* warp cards: the bent stage is wider than its column, so the
+         neighbours curl off past the edges, which fade instead of cutting */
+      .warp {
+        position: relative;
+        overflow: hidden;
+        -webkit-mask-image:
+          linear-gradient(90deg, transparent, #000 14% 86%, transparent),
+          linear-gradient(transparent, #000 8% 92%, transparent);
+        -webkit-mask-composite: source-in;
+        mask-image:
+          linear-gradient(90deg, transparent, #000 14% 86%, transparent),
+          linear-gradient(transparent, #000 8% 92%, transparent);
+        mask-composite: intersect;
+      }
+      .warp canvas {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
       }
       .eyebrow {
         font-family: var(--mono);
@@ -332,7 +338,7 @@
       }
 
       /* cosmic dust backdrop (body has no background, or it would paint over this) */
-      #dust {
+      .dust {
         position: fixed;
         inset: 0;
         width: 100%;
@@ -341,64 +347,10 @@
         pointer-events: none;
       }
 
-      /* what I build */
-      .proof {
-        border-block: 1px solid var(--line);
-        position: relative;
-        z-index: 4;
-      }
-      .caps {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
-      .cap {
-        padding: 44px 36px 48px;
-        display: flex;
-        flex-direction: column;
-      }
-      .cap:first-child {
-        padding-left: 0;
-      }
-      .cap:last-child {
-        padding-right: 0;
-      }
-      .cap + .cap {
-        border-left: 1px solid var(--line);
-      }
-      .cap h3 {
-        font-family: var(--mono);
-        font-size: 24px;
-        letter-spacing: -0.04em;
-        line-height: 1.2;
-        margin-bottom: 10px;
-      }
-      .cap p {
-        color: var(--mu);
-        font-size: 16px;
-        margin-bottom: 24px;
-        flex-grow: 1;
-      }
-      .cap ul {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px 16px;
-        font-family: var(--mono);
-        font-size: 13px;
-        color: var(--ac);
-      }
 
       /* sections */
       .sec {
         padding-block: clamp(88px, 10vw, 152px);
-      }
-      .kick {
-        font-family: var(--mono);
-        font-size: 13px;
-        font-weight: 500;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        color: var(--ac);
-        margin-bottom: 14px;
       }
       h2 {
         font-family: var(--mono);
@@ -552,9 +504,8 @@
         background: var(--paper);
         color: var(--ink);
         border-radius: 40px 40px 0 0;
-      }
-      .sheet .kick {
-        color: var(--onlight);
+        /* clips its fixed light-dust canvas to the section, like a window */
+        clip-path: inset(0 round 40px 40px 0 0);
       }
       .sheet .d {
         color: var(--ink2);
@@ -1001,21 +952,20 @@
         cursor: pointer;
       }
 
-      /* particle glyph */
-      .ghost canvas {
-        position: absolute;
-        pointer-events: none;
-      }
-      .ghost.live,
-      .ghost.live em {
-        color: transparent;
-      }
       .btn.mag {
         transition: background 0.25s;
       }
 
       /* responsive */
       @media (max-width: 1100px) {
+        .hero-copy .inner {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        /* full-bleed under the copy (up to 640px) so the cards stay readable */
+        .warp {
+          width: min(100vw, 640px);
+          margin: 40px 0 0 calc(50% - min(50vw, 320px));
+        }
         .row {
           grid-template-columns: 40px minmax(0, 1fr) auto;
         }
@@ -1080,12 +1030,6 @@
           min-height: 0;
         }
         .hero-copy {
-          order: 1;
-        }
-        .stage {
-          order: 2;
-        }
-        .hero-copy {
           padding-block: 112px 56px;
         }
         h1 {
@@ -1097,35 +1041,6 @@
         }
         .status {
           margin-top: 24px;
-        }
-        .stage {
-          position: absolute;
-          inset: 0;
-          overflow: hidden;
-          z-index: 0;
-        }
-        .ghost em {
-          color: rgba(255, 255, 255, 0.42);
-        }
-        .ghost {
-          right: auto;
-          left: 50%;
-          top: 40%;
-          transform: translate(-50%, -50%);
-          font-size: min(80vw, 520px);
-          letter-spacing: -0.06em;
-        }
-        .caps {
-          grid-template-columns: 1fr;
-        }
-        .cap,
-        .cap:first-child,
-        .cap:last-child {
-          padding: 32px 0;
-        }
-        .cap + .cap {
-          border-left: 0;
-          border-top: 1px solid var(--line);
         }
         .products {
           grid-template-columns: 1fr;
@@ -1156,6 +1071,10 @@
           gap: 10px;
         }
         .btn {
+          flex: 1 1 100%;
+          justify-content: center;
+        }
+        .soc {
           flex: 1 1 100%;
           justify-content: center;
         }
@@ -1190,7 +1109,7 @@
     </style>
   </head>
   <body>
-    <canvas id="dust" aria-hidden="true"></canvas>
+    <canvas class="dust" id="dust" aria-hidden="true"></canvas>
     <header class="nav" id="nav">
       <div class="nav-in">
         <a href="#top" aria-label="arafat.anam, back to top"
@@ -1232,97 +1151,97 @@
 
     <main id="top">
       <section class="hero">
-        <div class="stage">
-          <div class="ghost" aria-hidden="true">a<em>.</em></div>
-        </div>
         <div class="hero-copy">
           <div class="inner">
-            <p class="eyebrow" data-h>AI engineer and app developer</p>
-            <h1 aria-label="Arafat Anam Chowdhury">
-              <span data-s aria-hidden="true">Arafat Anam</span
-              ><span data-s class="dim" aria-hidden="true">Chowdhury</span>
-            </h1>
-            <p class="sub" data-h>
-              I build AI-powered web and mobile apps, and the models behind
-              them. Production experience in healthcare AI, with published
-              research in medical imaging.
-            </p>
-            <div class="cta-row" data-h>
-              <a class="btn" href="mailto:anamarafat@gmail.com"
-                >Email me <span aria-hidden="true">&#8599;</span></a
-              >
-              <div class="soc">
-                <a
-                  href="https://www.linkedin.com/in/arafat-anam-chowdhury"
-                  target="_blank"
-                  rel="noopener"
-                  >LinkedIn</a
-                ><a
-                  href="https://github.com/arafatanam"
-                  target="_blank"
-                  rel="noopener"
-                  >GitHub</a
-                ><a
-                  href="https://huggingface.co/arafatanam"
-                  target="_blank"
-                  rel="noopener"
-                  >Hugging Face</a
+            <div class="hero-left">
+              <p class="eyebrow" data-h>AI engineer and app developer</p>
+              <h1 aria-label="Arafat Anam Chowdhury">
+                <span data-s aria-hidden="true">Arafat Anam</span
+                ><span data-s class="dim" aria-hidden="true">Chowdhury</span>
+              </h1>
+              <p class="sub" data-h>
+                I build AI-powered web and mobile apps, and the models behind
+                them. Production experience in healthcare AI, with published
+                research in medical imaging.
+              </p>
+              <div class="cta-row" data-h>
+                <a class="btn" href="mailto:anamarafat@gmail.com"
+                  >Email me <span aria-hidden="true">&#8599;</span></a
                 >
+                <div class="soc">
+                  <a
+                    href="https://www.linkedin.com/in/arafat-anam-chowdhury"
+                    target="_blank"
+                    rel="noopener"
+                    >LinkedIn</a
+                  ><a
+                    href="https://github.com/arafatanam"
+                    target="_blank"
+                    rel="noopener"
+                    >GitHub</a
+                  ><a
+                    href="https://huggingface.co/arafatanam"
+                    target="_blank"
+                    rel="noopener"
+                    >Hugging Face</a
+                  >
+                </div>
+              </div>
+            </div>
+            <div class="warp" id="warp" data-h>
+              <canvas aria-hidden="true"></canvas>
+              <div class="sr">
+                <h2>What I build</h2>
+                <div class="cap">
+                  <h3>Web apps</h3>
+                  <p>Full-stack products with auth, payments and edge backends.</p>
+                  <ul>
+                    <li>React</li>
+                    <li>Next.js</li>
+                    <li>Hono</li>
+                    <li>Cloudflare Workers</li>
+                    <li>Supabase</li>
+                    <li>Stripe</li>
+                  </ul>
+                </div>
+                <div class="cap">
+                  <h3>Mobile apps</h3>
+                  <p>
+                    Cross-platform apps for iOS and Android, from prototype to store
+                    build.
+                  </p>
+                  <ul>
+                    <li>Expo</li>
+                    <li>React Native</li>
+                    <li>EAS</li>
+                    <li>SwiftUI</li>
+                    <li>RevenueCat</li>
+                    <li>Superwall</li>
+                  </ul>
+                </div>
+                <div class="cap">
+                  <h3>AI and ML</h3>
+                  <p>
+                    Fine-tuned models and vision pipelines, built into real products.
+                  </p>
+                  <ul>
+                    <li>Python</li>
+                    <li>PyTorch</li>
+                    <li>Hugging Face</li>
+                    <li>PEFT and LoRA</li>
+                    <li>Unsloth</li>
+                    <li>OpenCV</li>
+                  </ul>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section class="proof" aria-label="What I build">
-        <div class="wrap caps">
-          <div class="cap" data-r>
-            <h3>Web apps</h3>
-            <p>Full-stack products with auth, payments and edge backends.</p>
-            <ul>
-              <li>React</li>
-              <li>Next.js</li>
-              <li>Hono</li>
-              <li>Cloudflare Workers</li>
-              <li>Supabase</li>
-              <li>Stripe</li>
-            </ul>
-          </div>
-          <div class="cap" data-r>
-            <h3>Mobile apps</h3>
-            <p>
-              Cross-platform apps for iOS and Android, from prototype to store
-              build.
-            </p>
-            <ul>
-              <li>Expo</li>
-              <li>React Native</li>
-              <li>EAS</li>
-              <li>SwiftUI</li>
-              <li>RevenueCat</li>
-              <li>Superwall</li>
-            </ul>
-          </div>
-          <div class="cap" data-r>
-            <h3>AI and ML</h3>
-            <p>
-              Fine-tuned models and vision pipelines, built into real products.
-            </p>
-            <ul>
-              <li>Python</li>
-              <li>PyTorch</li>
-              <li>Hugging Face</li>
-              <li>PEFT and LoRA</li>
-              <li>Unsloth</li>
-              <li>OpenCV</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
       <section class="sheet sec" id="development">
+        <canvas class="dust" id="dust-light" aria-hidden="true"></canvas>
         <div class="wrap">
-          <p class="kick" data-r>Development</p>
           <h2 data-r>Web and mobile, shipped.</h2>
           <h3 class="sub-h" data-r>Products</h3>
           <div class="products">
@@ -1616,7 +1535,6 @@
 
       <section class="dark sec" id="research">
         <div class="wrap">
-          <p class="kick" data-r>Research</p>
           <h2 data-r>Models, measured.</h2>
           <h3 class="sub-h" data-r>Publications</h3>
           <div class="pubs">
@@ -1752,7 +1670,6 @@
       <section class="dark sec plain" id="experience">
         <div class="wrap exp">
           <div class="exp-head">
-            <p class="kick" data-r>Experience</p>
             <h2 data-r>Where I worked.</h2>
           </div>
           <div>
@@ -1837,7 +1754,6 @@
 
       <section class="dark plain contact" id="contact">
         <div class="wrap sec">
-          <p class="kick" data-r>Contact</p>
           <h2 data-r>Have a web or mobile app to build?</h2>
           <p class="sub" data-r>
             Send me the idea. I handle product, design, code and release across
@@ -1853,7 +1769,7 @@
           <div class="wrap foot">
             <p>
               Arafat Anam Chowdhury · 2026
-              <span class="credit">Co-authored with Claude <span class="wink">;)</span></span>
+              <span class="credit">Co-authored with Claude Code <span class="wink">;)</span></span>
             </p>
             <ul>
               <li>
@@ -2024,223 +1940,14 @@
         gsap
           .timeline({ defaults: { ease: E } })
           .from(".nav-in", { y: -24, autoAlpha: 0, duration: 0.7 }, 0)
-          .from(".ghost", { autoAlpha: 0, scale: 0.94, duration: 1.2 }, 0.05)
           .from(
             "[data-h]",
             { autoAlpha: 0, y: 24, duration: 0.8, stagger: 0.11 },
             0.3,
           );
 
-        // particle glyph: the hero "a." is rebuilt from dots that scatter
-        // away from the cursor (desktop) or your finger (touch), and
-        // dissolve upward as the hero scrolls away on phones.
-        var glyph = (function () {
-          var ghost = document.querySelector(".ghost"),
-            hero = document.querySelector(".hero");
-          var cvs = document.createElement("canvas"),
-            ctx = cvs.getContext && cvs.getContext("2d");
-          if (!ghost || !ctx) return null;
-          ghost.appendChild(cvs);
-          var N = 0, hx, hy, px, py, vx, vy, sx, sy, cl;
-          var W = 0, H = 0, dpr = 1, size = 2, R = 100, push = 4;
-          var colors = ["#1F1F1F", "#FFFFFF"];
-          var mx = -1e5, my = -1e5, pointerOn = false;
-          var scatter = 0, running = false, visible = true;
-          var first = true, lastW = innerWidth;
-
-          function build() {
-            ghost.classList.remove("live");
-            var cs = getComputedStyle(ghost),
-              em = ghost.querySelector("em");
-            colors = [cs.color, getComputedStyle(em).color];
-            var fs = parseFloat(cs.fontSize),
-              gw = ghost.offsetWidth,
-              gh = ghost.offsetHeight,
-              pad = Math.round(fs * 0.3);
-            W = gw + pad * 2;
-            H = gh + pad * 2;
-            dpr = Math.min(devicePixelRatio || 1, 2);
-            cvs.width = Math.round(W * dpr);
-            cvs.height = Math.round(H * dpr);
-            cvs.style.left = cvs.style.top = -pad + "px";
-            cvs.style.width = W + "px";
-            cvs.style.height = H + "px";
-
-            var o = document.createElement("canvas");
-            o.width = W;
-            o.height = H;
-            var g = o.getContext("2d", { willReadFrequently: true });
-            g.font = "700 " + fs + 'px "JetBrains Mono", ui-monospace, monospace';
-            if ("letterSpacing" in g) g.letterSpacing = -0.06 * fs + "px";
-            g.textBaseline = "middle";
-            var y0 = pad + gh / 2;
-            g.fillStyle = "#f00";
-            g.fillText("a", pad, y0);
-            var aw = g.measureText("a").width;
-            g.fillStyle = "#00f";
-            g.fillText(".", pad + aw, y0);
-
-            var step = Math.max(3, Math.round(fs / 110));
-            size = step * 0.62;
-            R = fs * (fine ? 0.2 : 0.26);
-            push = step * 0.9;
-            var d = g.getImageData(0, 0, W, H).data,
-              list = [];
-            for (var y = 0; y < H; y += step)
-              for (var x = 0; x < W; x += step) {
-                var k = (y * W + x) * 4;
-                if (d[k + 3] > 128) list.push(x, y, d[k + 2] > d[k] ? 1 : 0);
-              }
-            N = list.length / 3;
-            hx = new Float32Array(N); hy = new Float32Array(N);
-            px = new Float32Array(N); py = new Float32Array(N);
-            vx = new Float32Array(N); vy = new Float32Array(N);
-            sx = new Float32Array(N); sy = new Float32Array(N);
-            cl = new Uint8Array(N);
-            for (var i = 0; i < N; i++) {
-              hx[i] = list[i * 3];
-              hy[i] = list[i * 3 + 1];
-              cl[i] = list[i * 3 + 2];
-              var a = Math.random() * 6.2832,
-                r = first ? fs * (0.15 + Math.random() * 0.5) : 0;
-              px[i] = hx[i] + Math.cos(a) * r;
-              py[i] = hy[i] + Math.sin(a) * r;
-              sx[i] = (Math.random() - 0.5) * 1.6;
-              sy[i] = -(0.3 + Math.random() * 1.2);
-            }
-            first = false;
-            ghost.classList.add("live");
-            kick();
-          }
-
-          function tick() {
-            var moving = 0,
-              R2 = R * R;
-            for (var i = 0; i < N; i++) {
-              var ax = (hx[i] - px[i]) * 0.055,
-                ay = (hy[i] - py[i]) * 0.055,
-                dx = px[i] - mx,
-                dy = py[i] - my,
-                dd = dx * dx + dy * dy;
-              if (dd < R2) {
-                var dist = Math.sqrt(dd) || 1,
-                  f = (1 - dist / R) * push;
-                ax += (dx / dist) * f;
-                ay += (dy / dist) * f;
-              }
-              vx[i] = (vx[i] + ax) * 0.84;
-              vy[i] = (vy[i] + ay) * 0.84;
-              px[i] += vx[i];
-              py[i] += vy[i];
-              if (
-                vx[i] * vx[i] + vy[i] * vy[i] > 0.004 ||
-                Math.abs(hx[i] - px[i]) + Math.abs(hy[i] - py[i]) > 0.3
-              )
-                moving++;
-            }
-            draw();
-            if ((moving || pointerOn) && visible) requestAnimationFrame(tick);
-            else running = false;
-          }
-
-          function draw() {
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            ctx.clearRect(0, 0, W, H);
-            var s = scatter * scatter * H * 0.7;
-            ctx.globalAlpha = 1 - scatter * 0.7;
-            for (var c = 0; c < 2; c++) {
-              ctx.fillStyle = colors[c];
-              for (var i = 0; i < N; i++)
-                if (cl[i] === c)
-                  ctx.fillRect(px[i] + sx[i] * s, py[i] + sy[i] * s, size, size);
-            }
-          }
-
-          function kick() {
-            if (running || !visible) return;
-            running = true;
-            requestAnimationFrame(tick);
-          }
-
-          function aim(cx, cy) {
-            var r = cvs.getBoundingClientRect();
-            if (!r.width) return;
-            mx = (cx - r.left) * (W / r.width);
-            my = (cy - r.top) * (H / r.height);
-            kick();
-          }
-          function release() {
-            pointerOn = false;
-            mx = my = -1e5;
-            kick();
-          }
-
-          if (fine) {
-            addEventListener(
-              "pointermove",
-              function (e) {
-                if (!visible || e.pointerType !== "mouse") return;
-                pointerOn = true;
-                aim(e.clientX, e.clientY);
-              },
-              { passive: true },
-            );
-            document.documentElement.addEventListener("pointerleave", release);
-          } else {
-            // touch: the dots part around the finger while it is down,
-            // including while it drags to scroll (listeners stay passive)
-            var onTouch = function (e) {
-              var t = e.touches[0];
-              if (!t) return;
-              pointerOn = true;
-              aim(t.clientX, t.clientY);
-            };
-            hero.addEventListener("touchstart", onTouch, { passive: true });
-            hero.addEventListener("touchmove", onTouch, { passive: true });
-            hero.addEventListener("touchend", release, { passive: true });
-            hero.addEventListener("touchcancel", release, { passive: true });
-          }
-
-          if ("IntersectionObserver" in window)
-            new IntersectionObserver(function (es) {
-              visible = es[0].isIntersecting;
-              if (visible) kick();
-            }).observe(hero);
-
-          var rt;
-          addEventListener("resize", function () {
-            if (innerWidth === lastW) return; // ignore mobile URL-bar resizes
-            lastW = innerWidth;
-            clearTimeout(rt);
-            rt = setTimeout(build, 180);
-          });
-
-          var fontsReady =
-            document.fonts && document.fonts.load
-              ? document.fonts.load('700 100px "JetBrains Mono"')
-              : Promise.resolve();
-          fontsReady.then(build, build);
-
-          return {
-            setScatter: function (v) {
-              scatter = v;
-              kick();
-            },
-          };
-        })();
-
         var mm = gsap.matchMedia();
         mm.add("(min-width:821px)", function () {
-          gsap.to(".ghost", {
-            yPercent: -34,
-            ease: "none",
-            scrollTrigger: {
-              trigger: ".hero",
-              start: "top top",
-              end: "bottom top",
-              scrub: true,
-            },
-          });
           gsap.to(".hero-copy", {
             y: -120,
             autoAlpha: 0.15,
@@ -2273,18 +1980,6 @@
         });
         mm.add("(max-width:820px)", function () {
           reveal(".prod");
-          if (glyph)
-            ScrollTrigger.create({
-              trigger: ".hero",
-              start: "top top",
-              end: "bottom top",
-              onUpdate: function (self) {
-                glyph.setScatter(self.progress);
-              },
-              onLeaveBack: function () {
-                glyph.setScatter(0);
-              },
-            });
         });
 
         // section titles: line-by-line rise
@@ -2391,13 +2086,387 @@
       })();
     </script>
     <script>
+      // warp cards: the "What I build" stacks on a bent carousel. Each card
+      // face is drawn with the 2D canvas and bent by a WebGL2 mesh; the
+      // bend/smear shaders are the Warp Cards originals. Card text comes from
+      // the screen-reader copy in #warp, so there is one source of truth.
+      (function () {
+        var warp = document.getElementById("warp"),
+          cvs = warp && warp.querySelector("canvas"),
+          gl =
+            cvs &&
+            cvs.getContext("webgl2", { antialias: true, premultipliedAlpha: true, alpha: true });
+        if (!gl) {
+          if (warp) warp.style.display = "none"; // content stays in the sr copy
+          return;
+        }
+
+        var W = 400, H = 520, R = 32, TS = 2; // card px, texture scale
+        var COLS = 96, ROWS = 28, MARGIN = 90, SPACING = 474, VISIBLE = 2.2;
+        var HOLD = 3.0, MOVE = 0.9, PERIOD = HOLD + MOVE;
+        var STEPS = [0.5, 1.0, 1.5, 2.0, 2.5], ROLL = 0.32, GLIDE = 0.5;
+        var T_FROM = -1, T_TO = HOLD + 0.6, STILL = 2.9;
+        var MONO = '"JetBrains Mono", ui-monospace, monospace',
+          SANS = '"IBM Plex Sans", system-ui, sans-serif';
+        var THEMES = [
+          { bg: "#F4F4F4", fg: "#0A0A0A" },
+          { bg: "#1F1F1F", fg: "#FFFFFF" },
+          { bg: "#B8B8B8", fg: "#0A0A0A" },
+        ];
+        var DATA = [].map.call(warp.querySelectorAll(".cap"), function (cap, i) {
+          return {
+            label: cap.querySelector("h3").textContent.trim(),
+            chip: "0" + (i + 1),
+            desc: cap.querySelector("p").textContent.replace(/\s+/g, " ").trim(),
+            stack: [].map.call(cap.querySelectorAll("li"), function (li) {
+              return li.textContent.trim();
+            }),
+            bg: THEMES[i % 3].bg,
+            fg: THEMES[i % 3].fg,
+          };
+        });
+        // each card rides twice so the carousel always has neighbours on both sides
+        var CARDS = DATA.concat(DATA),
+          N = CARDS.length,
+          LOOP = N * PERIOD;
+
+        function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+        function ease(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+        function eo(x) { return 1 - Math.pow(1 - clamp(x, 0, 1), 3); }
+        function rgba(hex, a) {
+          var n = parseInt(hex.slice(1), 16);
+          return "rgba(" + (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
+        }
+        function offset(t) {
+          t = ((t % LOOP) + LOOP) % LOOP;
+          var k = Math.floor(t / PERIOD), f = t - k * PERIOD;
+          return k + (f < HOLD ? 0 : ease((f - HOLD) / MOVE));
+        }
+        function slot(i, o) {
+          var p = (((i - o) % N) + N) % N;
+          return p >= N / 2 ? p - N : p;
+        }
+        function cardTime(t, i) {
+          var tl = (((t - i * PERIOD) % LOOP) + LOOP) % LOOP;
+          return tl > LOOP / 2 ? tl - LOOP : tl;
+        }
+        function place(p) {
+          var ap = Math.abs(p);
+          return {
+            x: Math.sign(p) * (SPACING * Math.min(ap, 1) + (ap > 1 ? (ap - 1) * SPACING * 1.05 : 0)),
+            s: 1 - 0.16 * Math.min(ap, 1) - 0.06 * Math.max(ap - 1, 0),
+          };
+        }
+
+        // ---- card faces (2D canvas, card px) ----
+        function rr(c, x, y, w, h, r) {
+          c.beginPath();
+          if (c.roundRect) c.roundRect(x, y, w, h, r);
+          else c.rect(x, y, w, h);
+        }
+        function ls(c, v) { if ("letterSpacing" in c) c.letterSpacing = v; }
+        function fitFont(c, weight, max, family, text, width, spacing) {
+          c.font = weight + " " + max + "px " + family;
+          ls(c, spacing ? spacing * max + "px" : "0px");
+          var size = Math.min(max, (max * width) / c.measureText(text).width);
+          c.font = weight + " " + size + "px " + family;
+          ls(c, spacing ? spacing * size + "px" : "0px");
+          return size;
+        }
+        function wrap(c, text, width) {
+          var lines = [], line = "";
+          text.split(" ").forEach(function (w) {
+            var next = line ? line + " " + w : w;
+            if (line && c.measureText(next).width > width) {
+              lines.push(line);
+              line = w;
+            } else line = next;
+          });
+          return lines.concat(line);
+        }
+        function stepper(tl) {
+          var i = 0;
+          STEPS.forEach(function (s) { if (tl >= s) i++; });
+          var s = STEPS[i - 1];
+          return [Math.max(0, i - 1), i, s === undefined ? 1 : clamp((tl - s) / ROLL, 0, 1)];
+        }
+        function smoothIndex(tl) {
+          return STEPS.reduce(function (a, s) { return a + eo((tl - s) / GLIDE); }, 0);
+        }
+        var BIG_Y = 166, BIG = 64;
+        function big(c, d, text, alpha, dy) {
+          fitFont(c, "700", BIG, MONO, text, W - 64, -0.05);
+          c.fillStyle = rgba(d.fg, alpha);
+          c.fillText(text, 30, BIG_Y + dy);
+        }
+
+        function face(c, d, tl) {
+          var fg = d.fg;
+          c.setTransform(TS, 0, 0, TS, 0, 0);
+          c.textBaseline = "alphabetic";
+          c.textAlign = "left";
+          c.fillStyle = d.bg;
+          c.fillRect(0, 0, W, H);
+          c.strokeStyle = rgba(fg, 0.14);
+          c.lineWidth = 1.5;
+          rr(c, 0.75, 0.75, W - 1.5, H - 1.5, R);
+          c.stroke();
+
+          // header: label left, numbered chip right
+          c.font = "500 16px " + MONO;
+          ls(c, "2px");
+          c.fillStyle = rgba(fg, 0.6);
+          c.fillText(d.label.toUpperCase(), 32, 60);
+          c.font = "500 14px " + MONO;
+          ls(c, "1px");
+          var cw = Math.round(c.measureText(d.chip).width) + 24;
+          c.strokeStyle = rgba(fg, 0.22);
+          c.lineWidth = 1;
+          rr(c, W - 32 - cw + 0.5, 38.5, cw - 1, 29, 14.5);
+          c.stroke();
+          c.fillStyle = rgba(fg, 0.78);
+          c.textAlign = "center";
+          c.fillText(d.chip, W - 32 - cw / 2 + 0.5, 58);
+          c.textAlign = "left";
+
+          // big value: the stack rolls through, old one up and out, new one up and in
+          var st = stepper(tl);
+          if (st[1] === 0) big(c, d, d.stack[0], 1, 0);
+          else {
+            var e = eo(st[2]), dy = BIG * 0.9;
+            c.save();
+            c.beginPath();
+            c.rect(0, BIG_Y - BIG * 0.85, W, BIG * 1.1);
+            c.clip();
+            big(c, d, d.stack[st[0]], Math.pow(1 - e, 2.5), -dy * e);
+            big(c, d, d.stack[st[1]], e, dy * (1 - e));
+            c.restore();
+          }
+          c.font = "500 14px " + MONO;
+          ls(c, "1px");
+          c.fillStyle = rgba(fg, 0.42);
+          c.fillText("STACK  0" + (st[1] + 1) + " / 0" + d.stack.length, 32, 204);
+
+          // description
+          c.font = "400 22px " + SANS;
+          ls(c, "0px");
+          c.fillStyle = rgba(fg, 0.72);
+          if (!d.lines) d.lines = wrap(c, d.desc, W - 64);
+          d.lines.slice(0, 3).forEach(function (l, i) {
+            c.fillText(l, 32, 258 + i * 30);
+          });
+
+          // the stack as a 2-column list; the current one lights up
+          var idx = smoothIndex(tl);
+          d.stack.forEach(function (item, j) {
+            var x = 32 + (j % 2) * 184,
+              y = 384 + Math.floor(j / 2) * 38,
+              h = clamp(1 - Math.abs(idx - j), 0, 1);
+            c.fillStyle = rgba(fg, 0.18 + 0.82 * h);
+            rr(c, x, y - 12, 9, 9, 2.5);
+            c.fill();
+            fitFont(c, "500", 18, MONO, item, 150, 0);
+            c.fillStyle = rgba(fg, 0.42 + 0.53 * h);
+            c.fillText(item, x + 20, y);
+          });
+
+          // progress through the stack
+          c.fillStyle = rgba(fg, 0.14);
+          rr(c, 32, 480, W - 64, 3, 1.5);
+          c.fill();
+          if (idx > 0) {
+            c.fillStyle = rgba(fg, 0.85);
+            rr(c, 32, 480, ((W - 64) * idx) / STEPS.length, 3, 1.5);
+            c.fill();
+          }
+        }
+
+        // ---- the bend (WebGL2, shaders from the original) ----
+        var VERT = [
+          "#version 300 es",
+          "in vec2 aP;uniform float uX,uS,uY;out vec2 vL;out float vW;out float vD;out float vE;",
+          "void main(){vec2 lp=aP;float sx=uX+lp.x*uS,sy=lp.y*uS+uY;float u=abs(sx)/400.;",
+          " float w=smoothstep(.56,1.16,u);float w2=w*w;", // u over 400 (not 540): the curl lands inside the cropped column
+          " sx=sign(sx)*(abs(sx)+420.*w2*w);sy*=1.+2.4*w2;",
+          " vL=lp;vW=w2;vD=sign(sx);vE=w;gl_Position=vec4(sx/540.,-sy/540.,0.,1.);}",
+        ].join("\n");
+        var FRAG = [
+          "#version 300 es",
+          "precision highp float;in vec2 vL;in float vW;in float vD;in float vE;out vec4 o;",
+          "uniform sampler2D uT;uniform vec2 uH;uniform float uR,uA;",
+          "float sdf(vec2 p){vec2 q=abs(p)-uH+uR;return length(max(q,0.))+min(max(q.x,q.y),0.)-uR;}",
+          "void main(){float d=sdf(vL);float aa=fwidth(d)*.9+vW*150.;",
+          " float a=1.-smoothstep(-aa*.35,aa,d);if(a<=.002)discard;",
+          " vec2 uv=vL/(uH*2.)+.5;float sm=vW*.30,ca=vW*.022,vy=vW*.025;vec3 c=vec3(0.);",
+          " for(int i=0;i<32;i++){float f=float(i)/31.;",
+          "  vec2 q=uv-vec2(vD*sm*f*f,0.)+vec2(0.,vy*(f-.5));q=clamp(q,vec2(.002),vec2(.998));",
+          "  c.r+=texture(uT,q+vec2(vD*ca,0.)).r;c.g+=texture(uT,q).g;c.b+=texture(uT,q-vec2(vD*ca,0.)).b;}",
+          " c/=32.;float lum=dot(c,vec3(.299,.587,.114));c=mix(c,c*1.1+.02,vE*smoothstep(.2,.9,lum));",
+          " a*=uA;o=vec4(c*a,a);}",
+        ].join("\n");
+
+        function sh(type, src) {
+          var s = gl.createShader(type);
+          gl.shaderSource(s, src);
+          gl.compileShader(s);
+          if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(s);
+          return s;
+        }
+        var prog = gl.createProgram(), uX, uS, count, textures;
+        try {
+          gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT));
+          gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG));
+          gl.linkProgram(prog);
+        } catch (err) {
+          warp.style.display = "none";
+          return;
+        }
+        gl.useProgram(prog);
+        var pts = [], idx = [];
+        for (var j = 0; j <= ROWS; j++)
+          for (var i = 0; i <= COLS; i++)
+            pts.push(
+              -W / 2 - MARGIN + ((W + 2 * MARGIN) * i) / COLS,
+              -H / 2 - MARGIN + ((H + 2 * MARGIN) * j) / ROWS,
+            );
+        for (j = 0; j < ROWS; j++)
+          for (i = 0; i < COLS; i++) {
+            var a = j * (COLS + 1) + i, c2 = a + COLS + 1;
+            idx.push(a, a + 1, c2, a + 1, c2 + 1, c2);
+          }
+        count = idx.length;
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pts), gl.STATIC_DRAW);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idx), gl.STATIC_DRAW);
+        var loc = gl.getAttribLocation(prog, "aP");
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+        gl.uniform2f(gl.getUniformLocation(prog, "uH"), W / 2, H / 2);
+        gl.uniform1f(gl.getUniformLocation(prog, "uR"), R);
+        gl.uniform1i(gl.getUniformLocation(prog, "uT"), 0);
+        gl.uniform1f(gl.getUniformLocation(prog, "uY"), 0);
+        gl.uniform1f(gl.getUniformLocation(prog, "uA"), 1);
+        uX = gl.getUniformLocation(prog, "uX");
+        uS = gl.getUniformLocation(prog, "uS");
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        textures = CARDS.map(function () {
+          var t = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, t);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          return t;
+        });
+        var faces = CARDS.map(function () {
+          var f = document.createElement("canvas");
+          f.width = W * TS;
+          f.height = H * TS;
+          return f.getContext("2d");
+        });
+        var drawnAt = []; // each face's last drawn time: a held card isn't redrawn or re-uploaded
+
+        // ---- sizing: the 1080 stage is scaled so the middle card is a fixed share of the column ----
+        var sizedFor = -1;
+        function resize() {
+          var w = warp.clientWidth;
+          if (w === sizedFor) return;
+          sizedFor = w;
+          var frac = w < 560 ? 0.64 : 0.5, // card width / column width (bigger on phones for legible text)
+            s = (frac * w) / W,
+            stage = 1080 * s,
+            dpr = Math.min(devicePixelRatio || 1, 2);
+          warp.style.height = Math.round(w * (1.3 * frac + 0.24)) + "px";
+          cvs.style.width = cvs.style.height = stage + "px";
+          cvs.width = cvs.height = Math.round(stage * dpr);
+        }
+
+        function draw(t) {
+          resize();
+          gl.viewport(0, 0, cvs.width, cvs.height);
+          gl.clearColor(0, 0, 0, 0);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+          var o = offset(t), list = [];
+          for (var i = 0; i < N; i++) {
+            var p = slot(i, o);
+            if (Math.abs(p) < VISIBLE) list.push({ i: i, p: p });
+          }
+          list.forEach(function (e) {
+            var tl = clamp(cardTime(t, e.i), T_FROM, T_TO);
+            gl.bindTexture(gl.TEXTURE_2D, textures[e.i]);
+            if (drawnAt[e.i] === tl) return;
+            drawnAt[e.i] = tl;
+            face(faces[e.i], CARDS[e.i], tl);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, faces[e.i].canvas);
+            gl.generateMipmap(gl.TEXTURE_2D);
+          });
+          list.sort(function (a, b) { return Math.abs(b.p) - Math.abs(a.p); });
+          list.forEach(function (e) {
+            var g = place(e.p);
+            gl.uniform1f(uX, g.x);
+            gl.uniform1f(uS, g.s);
+            gl.bindTexture(gl.TEXTURE_2D, textures[e.i]);
+            gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);
+          });
+        }
+
+        // only animate while the hero is on screen
+        var on = true;
+        if ("IntersectionObserver" in window)
+          new IntersectionObserver(function (e) {
+            on = e[0].isIntersecting;
+          }).observe(warp);
+
+        var fonts = document.fonts
+          ? Promise.race([
+              Promise.all([
+                document.fonts.load("700 64px " + MONO),
+                document.fonts.load("500 16px " + MONO),
+                document.fonts.load("400 22px " + SANS),
+              ]),
+              new Promise(function (r) { setTimeout(r, 3000); }),
+            ]).catch(function () {})
+          : Promise.resolve();
+        fonts.then(function () {
+          if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            draw(STILL);
+            addEventListener("resize", function () {
+              drawnAt = [];
+              draw(STILL);
+            });
+            return;
+          }
+          var t = 0, last = performance.now();
+          (function frame(now) {
+            t += Math.min(now - last, 50) / 1000; // no jump after a background tab
+            last = now;
+            if (on) draw(t);
+            requestAnimationFrame(frame);
+          })(last);
+        });
+      })();
+    </script>
+    <script>
       // cosmic dust backdrop: endless fly-through of motes that wrap inside a
       // cube; every mote fades out before it reaches the wrap edge, so the loop
       // never shows a pop. Raw WebGL1, no three.js / postprocessing.
-      (function () {
-        var cvs = document.getElementById("dust");
+      // Two copies: dark on the page, inverted inside the light .sheet.
+      dust("dust", {});
+      dust("dust-light", {
+        bg: "#F4F4F4",
+        cool: "#9A9A9A",
+        warm: "#0A0A0A",
+        flameAmt: -0.06, // darkens the corners instead of lighting them
+        vignette: 0.05,
+        alpha: 0.5,
+        light: true,
+      });
+      function dust(id, over) {
+        var cvs = document.getElementById(id);
         var gl = cvs && cvs.getContext("webgl", { antialias: true, alpha: false });
-        if (!gl) return; // html background (#0A0A0A) stays as the fallback
+        if (!gl) return; // the section's own background stays as the fallback
 
         var C = {
           bg: "#0A0A0A",
@@ -2406,11 +2475,14 @@
           flameA: "#B8B8B8",
           flameB: "#FFFFFF",
           flameAmt: 0.08,
+          vignette: 0.4,
           alpha: 0.68,
           count: 940,
           depth: 3.7,
           drift: 0.1584, // spec: 3 * 0.0022 * 0.4 per frame at 60fps, as units/s
+          light: false,
         };
+        for (var key in over) C[key] = over[key];
         function rgb(h) {
           var n = parseInt(h.slice(1), 16);
           return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
@@ -2419,7 +2491,7 @@
         var BG_VS = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
         var BG_FS = [
           "precision highp float;",
-          "uniform float iTime;uniform vec2 uRes;uniform vec3 uBg,uFlameA,uFlameB;uniform float uFlameAmt;",
+          "uniform float iTime;uniform vec2 uRes;uniform vec3 uBg,uFlameA,uFlameB;uniform float uFlameAmt,uVig;",
           "vec3 warp3d(vec3 pos,float t){float curv=.8,a=1.9,b=.7;pos*=2.;",
           " pos.x+=curv*sin(t+a*pos.y)+t*b;pos.y+=curv*cos(t+a*pos.x);",
           " pos.y+=curv*sin(t+a*pos.z)+t*b;pos.z+=curv*cos(t+a*pos.y);",
@@ -2431,7 +2503,7 @@
           " vec3 flame=1.5*uFlameA*w.x;flame*=w.y;flame+=uFlameB*w.z;",
           " flame*=smoothstep(.25,1.,abs(uv.y));",
           " float md=smoothstep(-.7,1.,-uv.y*uv.x);flame*=md*md;",
-          " gl_FragColor=vec4(uBg*(1.-.4*length(uv))+flame*uFlameAmt,1.);}",
+          " gl_FragColor=vec4(uBg*(1.-uVig*length(uv))+flame*uFlameAmt,1.);}",
         ].join("\n");
         var PT_VS = [
           "attribute vec3 position;attribute float size;",
@@ -2509,11 +2581,20 @@
         gl.uniform3fv(bgP.u("uFlameA"), rgb(C.flameA));
         gl.uniform3fv(bgP.u("uFlameB"), rgb(C.flameB));
         gl.uniform1f(bgP.u("uFlameAmt"), C.flameAmt);
+        gl.uniform1f(bgP.u("uVig"), C.vignette);
         gl.useProgram(ptP);
         gl.uniform1f(ptP.u("uDepth"), C.depth);
         gl.uniform3fv(ptP.u("uCool"), rgb(C.cool));
         gl.uniform3fv(ptP.u("uWarm"), rgb(C.warm));
-        gl.blendFunc(gl.SRC_ALPHA, gl.ONE); // additive glow, no sorting needed
+        // dark: additive glow; light: ink motes need normal blending (additive can't darken)
+        gl.blendFunc(gl.SRC_ALPHA, C.light ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE);
+
+        // only render while the canvas's section is on screen
+        var on = true;
+        if (C.light && "IntersectionObserver" in window)
+          new IntersectionObserver(function (e) {
+            on = e[0].isIntersecting;
+          }).observe(cvs.parentElement);
 
         function resize() {
           var dpr = Math.min(devicePixelRatio || 1, 1.5),
@@ -2567,10 +2648,10 @@
           t += Math.min(now - last, 50) / 1000;
           last = now;
           var k = Math.min((now - start) / 2200, 1);
-          draw(t, k * k * k * (k * (k * 6 - 15) + 10) * C.alpha);
+          if (on) draw(t, k * k * k * (k * (k * 6 - 15) + 10) * C.alpha);
           requestAnimationFrame(frame);
         })(start);
-      })();
+      }
     </script>
   </body>
 </html>
