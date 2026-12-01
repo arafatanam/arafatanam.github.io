@@ -231,26 +231,42 @@
         align-items: center;
         gap: clamp(24px, 4vw, 64px);
       }
-      /* dot portrait (canvas drawn by the portrait script) */
-      .bust {
+      /* dot sculptures (drawn by the shapes script) */
+      .obj {
+        display: flex;
+        flex-direction: column;
+        height: min(calc(100svh - 220px), 620px);
+        min-height: 320px;
+      }
+      .obj-stage {
         position: relative;
-        width: min(100%, 74vh);
-        aspect-ratio: 1;
-        justify-self: center;
+        flex: 1;
+        min-height: 0;
         -webkit-mask-image:
-          linear-gradient(90deg, transparent, #000 12% 88%, transparent),
-          linear-gradient(#000 68%, transparent);
+          linear-gradient(90deg, transparent, #000 6% 94%, transparent),
+          linear-gradient(transparent, #000 6% 94%, transparent);
         -webkit-mask-composite: source-in;
         mask-image:
-          linear-gradient(90deg, transparent, #000 12% 88%, transparent),
-          linear-gradient(#000 68%, transparent);
+          linear-gradient(90deg, transparent, #000 6% 94%, transparent),
+          linear-gradient(transparent, #000 6% 94%, transparent);
         mask-composite: intersect;
       }
-      .bust canvas {
+      .obj-stage canvas {
         position: absolute;
         inset: 0;
         width: 100%;
         height: 100%;
+      }
+      .obj-cap {
+        margin-top: 12px;
+        min-height: 1.5em;
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        text-align: center;
+        color: var(--ac);
       }
       /* what I build */
       .proof {
@@ -1004,15 +1020,6 @@
 
       /* responsive */
       @media (max-width: 1100px) {
-        .hero-copy .inner {
-          grid-template-columns: minmax(0, 1fr);
-        }
-        /* portrait above the copy on stacked layouts */
-        .bust {
-          order: -1;
-          width: min(100vw, 560px);
-          margin: 0 0 8px calc(50% - min(50vw, 280px));
-        }
         .row {
           grid-template-columns: 40px minmax(0, 1fr) auto;
         }
@@ -1070,15 +1077,6 @@
           backdrop-filter: blur(16px);
           -webkit-backdrop-filter: blur(16px);
         }
-        .hero {
-          display: flex;
-          flex-direction: column;
-          align-items: stretch;
-          min-height: 0;
-        }
-        .hero-copy {
-          padding-block: 112px 56px;
-        }
         h1 {
           font-size: 12.2vw;
         }
@@ -1129,14 +1127,6 @@
           grid-template-columns: 1fr;
           gap: 10px;
         }
-        .btn {
-          flex: 1 1 100%;
-          justify-content: center;
-        }
-        .soc {
-          flex: 1 1 100%;
-          justify-content: center;
-        }
       }
       @media (max-width: 560px) {
         .row {
@@ -1152,6 +1142,85 @@
           grid-row: 3;
           justify-self: start;
           margin-top: 2px;
+        }
+      }
+      /* stacked hero (phones, portrait tablets): shapes on top, copy centred
+         under them, and the whole hero fits the first screen */
+      @media (max-width: 820px), (max-width: 1100px) and (orientation: portrait) {
+        .hero-copy {
+          display: flex;
+          min-height: 100vh;
+          min-height: 100svh;
+          padding-block: 100px 40px;
+        }
+        .hero-copy .inner {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          gap: clamp(12px, 3svh, 40px);
+        }
+        .obj {
+          order: -1;
+          flex: 1 1 0;
+          width: 100%;
+          height: auto;
+          min-height: 220px;
+        }
+        /* the eyebrow sits right under the shapes; two labels stacked read as clutter */
+        .obj-cap {
+          display: none;
+        }
+        .hero-left {
+          text-align: center;
+        }
+        h1 {
+          font-size: clamp(44px, 9.4vw, 92px);
+          margin-bottom: 20px;
+        }
+        .sub {
+          max-width: 34rem;
+          margin: 0 auto 28px;
+        }
+        .cta-row {
+          justify-content: center;
+        }
+      }
+      /* phones: tighter rhythm so email and links fit on the first screen */
+      @media (max-width: 600px) {
+        .hero-copy {
+          padding-block: 84px 20px;
+        }
+        .eyebrow {
+          font-size: 11px;
+          margin-bottom: 12px;
+        }
+        h1 {
+          font-size: 12.2vw;
+          margin-bottom: 14px;
+        }
+        .sub {
+          font-size: 16px;
+          line-height: 1.5;
+          margin-bottom: 20px;
+        }
+        .cta-row {
+          gap: 8px 18px;
+        }
+        .btn {
+          min-height: 44px;
+          padding: 10px 18px;
+          font-size: 14px;
+          gap: 8px;
+        }
+        .soc {
+          gap: 14px;
+          font-size: 14px;
+        }
+        .soc a {
+          padding: 10px 0;
+        }
+        .obj {
+          min-height: 170px;
         }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -1247,8 +1316,16 @@
                 </div>
               </div>
             </div>
-            <div class="bust" id="bust" role="img" aria-label="Arafat drawn in dots">
-              <canvas></canvas>
+            <div class="obj" data-h>
+              <div
+                class="obj-stage"
+                id="obj"
+                role="img"
+                aria-label="Dots shaping into a brain, a neural network, a phone and a browser"
+              >
+                <canvas></canvas>
+              </div>
+              <p class="obj-cap" aria-hidden="true"><span id="obj-cap"></span></p>
             </div>
           </div>
         </div>
@@ -1994,46 +2071,9 @@
             }, 28);
           }, delay);
         }
-        var names = document.querySelectorAll("[data-s]");
-        if (!matchMedia("(max-width: 1100px)").matches) {
-          names.forEach(function (el, i) {
-            scramble(el, 250 + i * 260);
-          });
-        } else {
-          // stacked layout: the name sits below the portrait, so it resolves
-          // with the scroll, from the lower part of the screen to the middle
-          var h1 = document.querySelector("h1"),
-            full = [].map.call(names, function (el) {
-              return el.textContent;
-            }),
-            total = full.join("").length,
-            prog = 0,
-            // start where the name sits on load if that is already above 80%
-            from = Math.max(
-              0.58,
-              Math.min(0.8, (h1.getBoundingClientRect().top + scrollY) / innerHeight - 0.01),
-            ),
-            fl;
-          function paint() {
-            var r = h1.getBoundingClientRect(),
-              vh = innerHeight,
-              end = vh / 2 - r.height / 2; // name centred on screen
-            // never re-scramble on the way back up
-            prog = Math.max(prog, Math.min(1, Math.max(0, (from * vh - r.top) / (from * vh - end))));
-            var n = Math.floor(prog * total);
-            names.forEach(function (el, i) {
-              var txt = full[i],
-                s = txt.slice(0, Math.max(n, 0));
-              for (var k = s.length; k < txt.length; k++)
-                s += txt[k] === " " ? " " : G[(Math.random() * G.length) | 0];
-              el.textContent = s;
-              n -= txt.length;
-            });
-            if (prog >= 1) clearInterval(fl);
-          }
-          paint();
-          fl = setInterval(paint, 70);
-        }
+        document.querySelectorAll("[data-s]").forEach(function (el, i) {
+          scramble(el, 250 + i * 260);
+        });
 
         var E = "power3.out";
         gsap
@@ -2185,186 +2225,428 @@
       })();
     </script>
     <script>
-      // dot portrait: ~36k points traced from the profile photo (silhouette,
-      // inflated depth, stipple density from the photo's light). portrait.bin
-      // holds int16 xyz then uint8 brightness per dot, shuffled so phones can
-      // draw a prefix. The head turns toward the cursor, which is also a light.
+      // dot sculptures: one cloud of dots that morphs between four 3D shapes
+      // for the work: a brain (medical imaging), a neural network (AI), a
+      // phone (mobile) and a browser (web). Shapes are built here, so there is
+      // no model to download. Every shape is stored per dot as a vec4
+      // (xyz + brightness) and the shader blends two of them.
       (function () {
-        var box = document.getElementById("bust"),
+        var box = document.getElementById("obj"),
           cvs = box && box.querySelector("canvas"),
+          cap = document.getElementById("obj-cap"),
           gl = cvs && cvs.getContext("webgl", { antialias: false, premultipliedAlpha: true });
         if (!gl) {
-          if (box) box.style.display = "none";
+          if (box) box.parentNode.style.display = "none";
           return;
         }
         var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches,
-          fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+          fine = matchMedia("(hover: hover) and (pointer: fine)").matches,
+          N = innerWidth < 700 ? 9000 : 15000,
+          NAMES = ["Medical imaging", "Neural networks", "Mobile apps", "Web apps"];
+
+        // ---- shape builders (model units, about -0.9..0.9) ----
+        var L;
+        function R() {
+          return Math.random();
+        }
+        function P(x, y, z, b) {
+          var j = 0.004;
+          L.push(x + (R() - 0.5) * j, y + (R() - 0.5) * j, z + (R() - 0.5) * j, b);
+        }
+        function seg(ax, ay, az, bx, by, bz, n, b) {
+          for (var i = 0; i < n; i++) {
+            var t = R();
+            P(ax + (bx - ax) * t, ay + (by - ay) * t, az + (bz - az) * t, b);
+          }
+        }
+        // point on a rounded-rect outline, uniform by arc length
+        function rrPt(cx, cy, hw, hh, r) {
+          var sx = hw - r,
+            sy = hh - r,
+            q = Math.PI * r * 0.5,
+            per = 4 * (sx + sy) + 4 * q,
+            u = R() * per;
+          var edges = [
+            [2 * sx, function (t) { return [-sx + t, hh]; }],
+            [q, function (t) { var a = Math.PI / 2 - t / r; return [sx + r * Math.cos(a), sy + r * Math.sin(a)]; }],
+            [2 * sy, function (t) { return [hw, sy - t]; }],
+            [q, function (t) { var a = -t / r; return [sx + r * Math.cos(a), -sy + r * Math.sin(a)]; }],
+            [2 * sx, function (t) { return [sx - t, -hh]; }],
+            [q, function (t) { var a = -Math.PI / 2 - t / r; return [-sx + r * Math.cos(a), -sy + r * Math.sin(a)]; }],
+            [2 * sy, function (t) { return [-hw, -sy + t]; }],
+            [q, function (t) { var a = Math.PI - t / r; return [-sx + r * Math.cos(a), sy + r * Math.sin(a)]; }],
+          ];
+          for (var i = 0; i < 8; i++) {
+            if (u <= edges[i][0]) {
+              var p = edges[i][1](u);
+              return [cx + p[0], cy + p[1]];
+            }
+            u -= edges[i][0];
+          }
+          return [cx - hw, cy];
+        }
+        function rrLine(cx, cy, z, hw, hh, r, n, b) {
+          for (var i = 0; i < n; i++) {
+            var p = rrPt(cx, cy, hw, hh, r);
+            P(p[0], p[1], z, b);
+          }
+        }
+        function rrFill(cx, cy, z, hw, hh, r, n, b) {
+          for (var i = 0; i < n; ) {
+            var x = (R() * 2 - 1) * hw,
+              y = (R() * 2 - 1) * hh,
+              dx = Math.max(Math.abs(x) - hw + r, 0),
+              dy = Math.max(Math.abs(y) - hh + r, 0);
+            if (dx * dx + dy * dy > r * r) continue;
+            P(cx + x, cy + y, z, b);
+            i++;
+          }
+        }
+        function sphere(cx, cy, cz, r, n, b) {
+          for (var i = 0; i < n; i++) {
+            var u = R() * 2 - 1,
+              a = R() * 6.2832,
+              s = Math.sqrt(1 - u * u);
+            P(cx + r * s * Math.cos(a), cy + r * u, cz + r * s * Math.sin(a), b);
+          }
+        }
+
+        function brain(n) {
+          var k = 0;
+          while (k < n * 0.76) {
+            var u = R() * 2 - 1,
+              a = R() * 6.2832,
+              s = Math.sqrt(1 - u * u),
+              X = s * Math.cos(a) * 0.86,
+              // domed top; underside dips into the temporal lobe mid-front
+              Y = u > 0 ? u * 0.56 : u * (0.2 + 0.24 * Math.exp(-Math.pow((X + 0.05) / 0.34, 2))),
+              Z = s * Math.sin(a) * 0.68;
+            if (Y > 0 && Math.abs(Z) < 0.035) continue; // gap between hemispheres
+            var sy = -0.1 + 0.34 * (X + 0.35); // lateral fissure on each side
+            if (Math.abs(Z) > 0.42 && X > -0.5 && X < 0.35 && Math.abs(Y - sy) < 0.028) continue;
+            var g =
+              Math.sin(9 * X + 3 * Math.sin(7 * Y)) *
+              Math.sin(9 * Y + 3 * Math.sin(7 * Z)) *
+              Math.sin(9 * Z + 3 * Math.sin(7 * X));
+            if (g < -0.15 && R() < 0.7) continue; // thin out the grooves so folds read
+            var f = 1 + 0.05 * g;
+            P(X * f, Y * f + 0.1, Z * f, 0.25 + 0.75 * Math.max(0, g * 0.7 + 0.4));
+            k++;
+          }
+          for (var i = 0; i < n * 0.12; i++) {
+            // cerebellum, finely ridged
+            var u2 = R() * 2 - 1,
+              a2 = R() * 6.2832,
+              s2 = Math.sqrt(1 - u2 * u2),
+              y2 = u2 * 0.15;
+            P(0.5 + s2 * Math.cos(a2) * 0.25, y2 - 0.2, s2 * Math.sin(a2) * 0.4, 0.35 + 0.5 * (Math.sin(y2 * 110) * 0.5 + 0.5));
+          }
+          for (i = 0; i < n * 0.05; i++) {
+            // brainstem
+            var t = R(),
+              a3 = R() * 6.2832;
+            P(0.2 + 0.06 * t + 0.07 * Math.cos(a3), -0.22 - 0.36 * t, 0.07 * Math.sin(a3), 0.5);
+          }
+          for (i = 0; i < n * 0.05; i++) {
+            var v = [R() * 2 - 1, R() * 2 - 1, R() * 2 - 1];
+            if (v[0] * v[0] + v[1] * v[1] + v[2] * v[2] > 1) continue;
+            P(v[0] * 0.7, v[1] * 0.36 + 0.12, v[2] * 0.55, 0.12); // faint core
+          }
+        }
+
+        function network(n) {
+          var layers = [4, 6, 6, 3],
+            xs = [-0.84, -0.28, 0.28, 0.84],
+            nodes = [];
+          layers.forEach(function (c, li) {
+            var rr = 0.16 + 0.07 * c;
+            nodes.push(
+              Array.apply(null, Array(c)).map(function (_, i) {
+                var a = (i / c) * 6.2832 + li * 0.5;
+                return [xs[li], rr * Math.cos(a), rr * Math.sin(a)];
+              }),
+            );
+          });
+          var all = [].concat.apply([], nodes),
+            edges = 0;
+          for (var li = 0; li < 3; li++) edges += layers[li] * layers[li + 1];
+          all.forEach(function (p) {
+            sphere(p[0], p[1], p[2], 0.06, Math.round((n * 0.42) / all.length), 0.95);
+            sphere(p[0], p[1], p[2], 0.03, Math.round((n * 0.06) / all.length), 0.6);
+          });
+          var per = Math.round((n * 0.52) / edges);
+          for (li = 0; li < 3; li++)
+            nodes[li].forEach(function (a) {
+              nodes[li + 1].forEach(function (b) {
+                seg(a[0], a[1], a[2], b[0], b[1], b[2], per, 0.42);
+              });
+            });
+        }
+
+        function phone(n) {
+          var hw = 0.37,
+            hh = 0.76,
+            r = 0.12;
+          rrLine(0, 0, 0.04, hw, hh, r, n * 0.2, 0.95); // front edge
+          rrLine(0, 0, -0.04, hw, hh, r, n * 0.1, 0.55); // back edge
+          for (var i = 0; i < n * 0.06; i++) {
+            var p = rrPt(0, 0, hw, hh, r);
+            P(p[0], p[1], (R() * 2 - 1) * 0.04, 0.4); // sides
+          }
+          rrLine(0, 0, 0.04, hw - 0.03, hh - 0.03, r - 0.03, n * 0.06, 0.35); // bezel
+          rrFill(0, 0.66, 0.042, 0.085, 0.024, 0.024, n * 0.025, 1); // island
+          seg(-0.28, 0.66, 0.042, -0.18, 0.66, 0.042, n * 0.01, 0.8); // clock
+          rrFill(0.24, 0.66, 0.042, 0.035, 0.014, 0.008, n * 0.01, 0.8); // battery
+          seg(-0.27, 0.53, 0.042, 0, 0.53, 0.042, n * 0.025, 0.9); // title
+          seg(-0.27, 0.48, 0.042, -0.08, 0.48, 0.042, n * 0.012, 0.5);
+          rrLine(0, 0.27, 0.042, 0.28, 0.15, 0.04, n * 0.07, 0.85); // hero card
+          rrFill(0, 0.27, 0.042, 0.28, 0.15, 0.04, n * 0.07, 0.22);
+          seg(-0.22, 0.2, 0.042, 0.05, 0.2, 0.042, n * 0.015, 0.8);
+          [-0.24, -0.08, 0.08, 0.24].forEach(function (x) {
+            [-0.03, -0.19].forEach(function (y) {
+              rrFill(x, y, 0.042, 0.055, 0.055, 0.02, n * 0.017, 0.55); // app icons
+            });
+          });
+          [-0.36, -0.46].forEach(function (y) {
+            sphere(-0.24, y, 0.042, 0.03, n * 0.012, 0.7); // list rows
+            seg(-0.17, y + 0.01, 0.042, 0.2, y + 0.01, 0.042, n * 0.018, 0.6);
+            seg(-0.17, y - 0.025, 0.042, 0.06, y - 0.025, 0.042, n * 0.01, 0.35);
+          });
+          [-0.22, -0.075, 0.075, 0.22].forEach(function (x) {
+            sphere(x, -0.6, 0.042, 0.022, n * 0.008, 0.85); // tab bar
+          });
+          seg(-0.1, -0.7, 0.042, 0.1, -0.7, 0.042, n * 0.012, 0.9); // home bar
+        }
+
+        function browser(n) {
+          var z = -0.08;
+          rrLine(0, 0, z, 0.88, 0.62, 0.06, n * 0.18, 0.95);
+          rrFill(0, 0, z, 0.88, 0.62, 0.06, n * 0.07, 0.1);
+          seg(-0.88, 0.44, z, 0.88, 0.44, z, n * 0.05, 0.6);
+          [-0.8, -0.73, -0.66].forEach(function (x) {
+            sphere(x, 0.53, z, 0.022, n * 0.012, 0.95);
+          });
+          rrLine(0.06, 0.53, z, 0.42, 0.035, 0.035, n * 0.05, 0.6); // address bar
+          // code, with token gaps
+          var ind = [0, 1, 2, 2, 3, 2, 1, 2, 1, 0];
+          ind.forEach(function (d, i) {
+            var y = 0.33 - i * 0.088,
+              x = -0.78 + d * 0.06,
+              end = Math.min(0.08, x + 0.18 + R() * 0.38);
+            while (x < end) {
+              var w = Math.min(end, x + 0.05 + R() * 0.14);
+              seg(x, y, z, w, y, z, Math.round(n * 0.08 * (w - x)), 0.45 + R() * 0.45);
+              x = w + 0.03;
+            }
+          });
+          // floating component card in front, for depth
+          var zc = 0.2;
+          rrLine(0.5, -0.14, zc, 0.3, 0.34, 0.04, n * 0.08, 1);
+          rrFill(0.5, -0.14, zc, 0.3, 0.34, 0.04, n * 0.06, 0.14);
+          seg(0.3, 0.13, zc, 0.55, 0.13, zc, n * 0.015, 0.85);
+          [0.32, 0.45, 0.24, 0.58, 0.4].forEach(function (h, i) {
+            var x = 0.3 + i * 0.1;
+            rrFill(x, -0.42 + h / 2, zc, 0.03, h / 2, 0.01, n * 0.035 * h, 0.75);
+          });
+        }
+
+        // exactly N dots per shape, ordered by height so the morph flows
+        function build(fn) {
+          L = [];
+          fn(N);
+          var m = L.length / 4,
+            idx = [],
+            out = new Float32Array(N * 4);
+          for (var i = 0; i < m; i++) idx.push(i);
+          for (i = m - 1; i > 0; i--) {
+            var j = (R() * (i + 1)) | 0,
+              tmp = idx[i];
+            idx[i] = idx[j];
+            idx[j] = tmp;
+          }
+          idx = idx.slice(0, N);
+          while (idx.length < N) idx.push((R() * m) | 0);
+          idx = idx.map(function (k) {
+            return [k, L[k * 4 + 1] + (R() - 0.5) * 0.15];
+          });
+          idx.sort(function (a, b) {
+            return b[1] - a[1];
+          });
+          idx.forEach(function (e, i) {
+            for (var c = 0; c < 4; c++) out[i * 4 + c] = L[e[0] * 4 + c];
+          });
+          return out;
+        }
 
         var VS = [
-          "attribute vec3 position;attribute float bright,rnd;",
-          "uniform float uTime,uShine,uSize;uniform vec2 uHead;uniform vec3 uLight;",
-          "varying float vTone,vShine;",
-          "mat3 rotY(float a){float c=cos(a),s=sin(a);return mat3(c,0.,-s,0.,1.,0.,s,0.,c);}",
-          "mat3 rotX(float a){float c=cos(a),s=sin(a);return mat3(1.,0.,0.,0.,c,s,0.,-s,c);}",
+          "attribute vec4 s0,s1,s2,s3;attribute float rnd;",
+          "uniform vec4 uA,uB;uniform float uMix,uTime,uSize;uniform vec2 uFit,uRot;uniform vec3 uLight;",
+          "varying float vTone;",
           "void main(){",
+          " vec4 a=s0*uA.x+s1*uA.y+s2*uA.z+s3*uA.w,b=s0*uB.x+s1*uB.y+s2*uB.z+s3*uB.w;",
           " float r2=fract(sin(rnd*91.7)*43758.5453);",
-          " vec3 p=position;",
-          " p.z+=sin(uTime*1.4+rnd*60.)*.004;", // breathing
-          // head turns fully, shoulders follow at 25%
-          " float head=smoothstep(-.35,.05,p.y);vec3 piv=vec3(0.,-.25,.2);",
-          " p=rotY(uHead.x*(.25+.75*head))*rotX(uHead.y*head)*(p-piv)+piv;",
-          " vec3 tl=uLight-p;float lit=1./(1.+dot(tl,tl)*2.2);",
-          " float band=p.y-p.x*.5-uShine;float shine=exp(-band*band*14.);",
-          " vTone=(bright*(.7+lit*1.2)+shine*.8)*(.7+r2*.5);vShine=shine;",
-          " float d=3.2-p.z;",
-          " gl_PointSize=uSize*(.55+r2*r2*1.2)*(1.+shine*.5)/d;",
-          " gl_Position=vec4((p.xy-vec2(0.,.14))*3.4,0.,d);}",
+          " float t=clamp((uMix-rnd*.35)/.65,0.,1.);",
+          " float e=t<.5?4.*t*t*t:1.-pow(-2.*t+2.,3.)/2.;",
+          " float s=sin(e*3.14159);",
+          " vec3 p=mix(a.xyz,b.xyz,e);",
+          // arc outward and through depth while travelling
+          " p+=normalize(p+vec3(.001,.002,.003))*s*(.06+.12*r2)+vec3(0.,0.,s*.3*(r2-.5));",
+          " p+=vec3(sin(uTime*.7+rnd*40.),cos(uTime*.6+rnd*31.),sin(uTime*.5+rnd*17.))*.005;",
+          " float cy=cos(uRot.x),sy=sin(uRot.x),cx=cos(uRot.y),sx=sin(uRot.y);",
+          " p=vec3(cy*p.x+sy*p.z,p.y,-sy*p.x+cy*p.z);",
+          " p=vec3(p.x,cx*p.y-sx*p.z,sx*p.y+cx*p.z);",
+          " vec3 tl=uLight-p;float lit=1./(1.+dot(tl,tl)*2.);",
+          " vTone=mix(a.w,b.w,e)*(.55+lit*.9)*(.7+r2*.5)*mix(.45,1.,smoothstep(-.8,.6,p.z))*(1.+s*.5);",
+          " float d=3.6-p.z;",
+          " gl_PointSize=uSize*(.55+r2*r2*1.2)/d;",
+          " gl_Position=vec4(p.xy*uFit*3.6,0.,d);}",
         ].join("\n");
         var FS = [
-          "precision mediump float;varying float vTone,vShine;uniform float uFade;",
+          "precision mediump float;varying float vTone;",
           "void main(){float r=length(gl_PointCoord-.5);if(r>.5)discard;",
-          " float a=exp(-16.*r*r)*vTone*uFade*.95;",
+          " float a=exp(-16.*r*r)*vTone*.9;",
           " gl_FragColor=vec4(vec3(.957)*a,a);}",
         ].join("\n");
 
-        var P = gl.createProgram();
+        var Pg = gl.createProgram();
         [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]].forEach(function (s) {
           var sh = gl.createShader(s[0]);
           gl.shaderSource(sh, s[1]);
           gl.compileShader(sh);
-          gl.attachShader(P, sh);
+          gl.attachShader(Pg, sh);
         });
-        gl.linkProgram(P);
-        if (!gl.getProgramParameter(P, gl.LINK_STATUS)) {
-          box.style.display = "none";
+        gl.linkProgram(Pg);
+        if (!gl.getProgramParameter(Pg, gl.LINK_STATUS)) {
+          box.parentNode.style.display = "none";
           return;
         }
-        gl.useProgram(P);
+        gl.useProgram(Pg);
         var U = {};
-        ["uTime", "uShine", "uSize", "uHead", "uLight", "uFade"].forEach(function (n) {
-          U[n] = gl.getUniformLocation(P, n);
+        ["uA", "uB", "uMix", "uTime", "uSize", "uFit", "uRot", "uLight"].forEach(function (n) {
+          U[n] = gl.getUniformLocation(Pg, n);
         });
-        function attr(name, data, n, type, norm) {
+        function attr(name, data, n) {
           var b = gl.createBuffer(),
-            l = gl.getAttribLocation(P, name);
+            l = gl.getAttribLocation(Pg, name);
           gl.bindBuffer(gl.ARRAY_BUFFER, b);
           gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
           gl.enableVertexAttribArray(l);
-          gl.vertexAttribPointer(l, n, type, norm, 0, 0);
+          gl.vertexAttribPointer(l, n, gl.FLOAT, false, 0, 0);
         }
+        [brain, network, phone, browser].forEach(function (fn, i) {
+          attr("s" + i, build(fn), 4);
+        });
+        var rnd = new Float32Array(N);
+        for (var i = 0; i < N; i++) rnd[i] = R();
+        attr("rnd", rnd, 1);
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE); // premultiplied additive glow
         gl.clearColor(0, 0, 0, 0);
 
-        var N = 0,
-          dpr = 1;
         function resize() {
-          dpr = Math.min(devicePixelRatio || 1, 2);
-          var w = Math.round(cvs.clientWidth * dpr);
-          if (cvs.width !== w) {
-            cvs.width = cvs.height = w;
-            gl.viewport(0, 0, w, w);
+          var dpr = Math.min(devicePixelRatio || 1, 2),
+            w = Math.round(cvs.clientWidth * dpr),
+            h = Math.round(cvs.clientHeight * dpr),
+            m = Math.min(w, h * 1.25); // wide shapes may use spare width
+          if (cvs.width !== w || cvs.height !== h) {
+            cvs.width = w;
+            cvs.height = h;
+            gl.viewport(0, 0, w, h);
           }
-          // ~2.8 css px dots at a 600px canvas, scaled with the canvas
-          gl.uniform1f(U.uSize, (cvs.clientWidth / 600) * 2.8 * dpr * 3.2);
+          gl.uniform2f(U.uFit, m / w, m / h); // fit the shapes to the shorter side
+          gl.uniform1f(U.uSize, (m / 600) * 2.8 * 3.6);
+        }
+        function hot(k) {
+          var v = [0, 0, 0, 0];
+          v[k] = 1;
+          return v;
         }
 
-        var t = 0,
+        var HOLD = 3.4,
+          MOVE = 2.1,
+          t = 0,
           last = 0,
           on = true,
           ptr = null,
-          head = [0, 0],
-          light = [-0.9, 0.7, 0.9];
-        function ease(v, to, k) {
-          return v + (to - v) * k;
-        }
-        function frame(now) {
-          var dt = Math.min((now - last) / 1000, 0.05);
-          last = now;
-          t += dt;
-          var hx, hy, lx, ly;
-          if (ptr) {
-            var r = cvs.getBoundingClientRect(),
-              x = ((ptr[0] - r.left) / r.width) * 2 - 1,
-              y = 1 - ((ptr[1] - r.top) / r.height) * 2;
-            lx = Math.max(-1.6, Math.min(1.6, x / 1.06));
-            ly = Math.max(-1.6, Math.min(1.6, y / 1.06 + 0.14));
-            hx = Math.max(-0.35, Math.min(0.35, x * 0.35));
-            hy = Math.max(-0.15, Math.min(0.15, y * 0.15));
-          } else {
-            lx = 1.1 * Math.sin(0.45 * t);
-            ly = 0.3 + 0.6 * Math.cos(0.33 * t);
-            hx = 0.22 * Math.sin(0.45 * t);
-            hy = 0.08 * Math.cos(0.33 * t);
-          }
-          var kl = 1 - Math.exp(-dt * 5),
-            kh = 1 - Math.exp(-dt * (ptr ? 3 : 1.5));
-          light[0] = ease(light[0], lx, kl);
-          light[1] = ease(light[1], ly, kl);
-          head[0] = ease(head[0], hx, kh);
-          head[1] = ease(head[1], hy, kh);
-          // one diagonal shine sweeps down the bust after it fades in
-          var s = Math.min(Math.max((t - 0.5) / 2.2, 0), 1);
-          draw(Math.min(t / 0.9, 1), s > 0 && s < 1 ? 2.2 - (1 - (1 - s) * (1 - s)) * 4.6 : 99);
-          if (on) requestAnimationFrame(frame);
-        }
-        function draw(fade, shine) {
+          rot = [0, 0],
+          light = [-0.8, 0.6, 1];
+        function draw(cur, mix) {
           resize();
+          gl.uniform4fv(U.uA, hot(cur));
+          gl.uniform4fv(U.uB, hot((cur + 1) % 4));
+          gl.uniform1f(U.uMix, mix);
           gl.uniform1f(U.uTime, t);
-          gl.uniform1f(U.uFade, fade * fade * (3 - 2 * fade));
-          gl.uniform1f(U.uShine, shine);
-          gl.uniform2f(U.uHead, head[0], -head[1]);
+          gl.uniform2fv(U.uRot, rot);
           gl.uniform3fv(U.uLight, light);
           gl.clear(gl.COLOR_BUFFER_BIT);
           gl.drawArrays(gl.POINTS, 0, N);
         }
+        function setCap(k) {
+          cap.textContent = "0" + (k + 1) + " / " + NAMES[k];
+        }
+        setCap(0);
+        if (reduce) {
+          draw(0, 0);
+          addEventListener("resize", function () {
+            draw(0, 0);
+          });
+          return;
+        }
 
-        fetch("portrait.bin")
-          .then(function (r) {
-            if (!r.ok) throw r.status;
-            return r.arrayBuffer();
-          })
-          .then(function (buf) {
-            var all = buf.byteLength / 7;
-            N = innerWidth < 700 ? Math.min(all, 24000) : all;
-            var xyz = new Int16Array(buf, 0, all * 3),
-              pos = new Float32Array(N * 3),
-              rnd = new Float32Array(N);
-            for (var i = 0; i < N * 3; i++) pos[i] = xyz[i] / 16000;
-            for (i = 0; i < N; i++) rnd[i] = Math.random();
-            attr("position", pos, 3, gl.FLOAT, false);
-            attr("bright", new Uint8Array(buf, all * 6, N), 1, gl.UNSIGNED_BYTE, true);
-            attr("rnd", rnd, 1, gl.FLOAT, false);
+        var shown = 0;
+        function frame(now) {
+          // first rAF stamp can precede performance.now(), so never step backwards
+          var dt = Math.max(0, Math.min((now - last) / 1000, 0.05));
+          last = now;
+          t += dt;
+          var cyc = HOLD + MOVE,
+            cur = Math.floor(t / cyc) % 4,
+            ph = t % cyc,
+            mix = ph < HOLD ? 0 : (ph - HOLD) / MOVE,
+            want = mix > 0.5 ? (cur + 1) % 4 : cur;
+          // caption fades out as the dots leave and back in with the new shape
+          cap.style.opacity = mix > 0 ? Math.abs(mix - 0.5) * 2 : 1;
+          if (want !== shown) setCap((shown = want));
 
-            if (reduce) {
-              draw(1, 99);
-              addEventListener("resize", function () {
-                draw(1, 99);
-              });
-              return;
-            }
-            if (fine)
-              addEventListener("pointermove", function (e) {
-                ptr = [e.clientX, e.clientY];
-              });
-            document.documentElement.addEventListener("mouseleave", function () {
-              ptr = null;
-            });
-            new IntersectionObserver(function (es) {
-              var vis = es[0].isIntersecting;
-              if (vis && !on) {
-                on = true;
-                last = performance.now();
-                requestAnimationFrame(frame);
-              }
-              on = vis;
-            }).observe(box);
+          var tx = 0.55 * Math.sin(t * 0.35),
+            ty = 0.12 * Math.sin(t * 0.27),
+            lx = 1.1 * Math.sin(0.45 * t),
+            ly = 0.3 + 0.6 * Math.cos(0.33 * t);
+          if (ptr) {
+            var r = cvs.getBoundingClientRect(),
+              x = ((ptr[0] - r.left) / r.width) * 2 - 1,
+              y = 1 - ((ptr[1] - r.top) / r.height) * 2;
+            tx += Math.max(-1, Math.min(1, x)) * 0.35;
+            ty -= Math.max(-1, Math.min(1, y)) * 0.25;
+            lx = Math.max(-1.6, Math.min(1.6, (x * r.width) / Math.min(r.width, r.height) / 0.9));
+            ly = Math.max(-1.6, Math.min(1.6, (y * r.height) / Math.min(r.width, r.height) / 0.9));
+          }
+          var k = 1 - Math.exp(-dt * 3),
+            kl = 1 - Math.exp(-dt * 5);
+          rot[0] += (tx - rot[0]) * k;
+          rot[1] += (ty - rot[1]) * k;
+          light[0] += (lx - light[0]) * kl;
+          light[1] += (ly - light[1]) * kl;
+          draw(cur, mix);
+          if (on) requestAnimationFrame(frame);
+        }
+        if (fine)
+          addEventListener("pointermove", function (e) {
+            ptr = [e.clientX, e.clientY];
+          });
+        document.documentElement.addEventListener("mouseleave", function () {
+          ptr = null;
+        });
+        new IntersectionObserver(function (es) {
+          var vis = es[0].isIntersecting;
+          if (vis && !on) {
             last = performance.now();
             requestAnimationFrame(frame);
-          })
-          .catch(function () {
-            box.style.display = "none";
-          });
+          }
+          on = vis;
+        }).observe(box);
+        last = performance.now();
+        requestAnimationFrame(frame);
       })();
     </script>
     <script>
