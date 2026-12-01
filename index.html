@@ -32,8 +32,7 @@
       rel="stylesheet"
     />
     <style>
-      html,
-      body {
+      html {
         background: #0A0A0A;
         color: #fff;
       }
@@ -332,12 +331,21 @@
         background: var(--ac);
       }
 
+      /* cosmic dust backdrop (body has no background, or it would paint over this) */
+      #dust {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100lvh;
+        z-index: -1;
+        pointer-events: none;
+      }
+
       /* what I build */
       .proof {
         border-block: 1px solid var(--line);
         position: relative;
         z-index: 4;
-        background: var(--bg);
       }
       .caps {
         display: grid;
@@ -670,9 +678,12 @@
       .dark {
         position: relative;
         z-index: 6;
-        background: var(--bg);
         border-radius: 40px 40px 0 0;
         margin-top: -40px;
+      }
+      /* the dark panel sliding over the light sheet still covers its 40px overlap, then fades to show the dust */
+      .sheet + .dark {
+        background: linear-gradient(var(--bg) 40px, transparent 240px);
       }
       .exp {
         display: grid;
@@ -1179,6 +1190,7 @@
     </style>
   </head>
   <body>
+    <canvas id="dust" aria-hidden="true"></canvas>
     <header class="nav" id="nav">
       <div class="nav-in">
         <a href="#top" aria-label="arafat.anam, back to top"
@@ -2376,6 +2388,188 @@
         addEventListener("load", function () {
           ScrollTrigger.refresh();
         });
+      })();
+    </script>
+    <script>
+      // cosmic dust backdrop: endless fly-through of motes that wrap inside a
+      // cube; every mote fades out before it reaches the wrap edge, so the loop
+      // never shows a pop. Raw WebGL1, no three.js / postprocessing.
+      (function () {
+        var cvs = document.getElementById("dust");
+        var gl = cvs && cvs.getContext("webgl", { antialias: true, alpha: false });
+        if (!gl) return; // html background (#0A0A0A) stays as the fallback
+
+        var C = {
+          bg: "#0A0A0A",
+          cool: "#6E6E6E",
+          warm: "#FFFFFF",
+          flameA: "#B8B8B8",
+          flameB: "#FFFFFF",
+          flameAmt: 0.08,
+          alpha: 0.68,
+          count: 940,
+          depth: 3.7,
+          drift: 0.1584, // spec: 3 * 0.0022 * 0.4 per frame at 60fps, as units/s
+        };
+        function rgb(h) {
+          var n = parseInt(h.slice(1), 16);
+          return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+        }
+
+        var BG_VS = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
+        var BG_FS = [
+          "precision highp float;",
+          "uniform float iTime;uniform vec2 uRes;uniform vec3 uBg,uFlameA,uFlameB;uniform float uFlameAmt;",
+          "vec3 warp3d(vec3 pos,float t){float curv=.8,a=1.9,b=.7;pos*=2.;",
+          " pos.x+=curv*sin(t+a*pos.y)+t*b;pos.y+=curv*cos(t+a*pos.x);",
+          " pos.y+=curv*sin(t+a*pos.z)+t*b;pos.z+=curv*cos(t+a*pos.y);",
+          " pos.z+=curv*sin(t+a*pos.x)+t*b;pos.x+=curv*cos(t+a*pos.z);",
+          " return .5+.5*cos(pos.xyz+vec3(1,2,4));}",
+          "void main(){",
+          " vec2 uv=2.*gl_FragCoord.xy/uRes-1.;",
+          " vec3 w=pow(warp3d(vec3(uv.x,sin(uv.y),uv.y),iTime*1.5),vec3(1.5));",
+          " vec3 flame=1.5*uFlameA*w.x;flame*=w.y;flame+=uFlameB*w.z;",
+          " flame*=smoothstep(.25,1.,abs(uv.y));",
+          " float md=smoothstep(-.7,1.,-uv.y*uv.x);flame*=md*md;",
+          " gl_FragColor=vec4(uBg*(1.-.4*length(uv))+flame*uFlameAmt,1.);}",
+        ].join("\n");
+        var PT_VS = [
+          "attribute vec3 position;attribute float size;",
+          "uniform float iTime,uDepth,uAspect,uResY;uniform vec3 iShift;",
+          "varying float transparency,warmness;",
+          "vec3 warp3d(vec3 pos,float t){float curv=.9,a=1.9,b=.25,b2=.03,c=.02;pos*=2.;",
+          " pos.x+=curv*sin(c*t+a*pos.y)+t*b2;pos.y+=curv*cos(c*t+a*pos.x);",
+          " pos.z+=curv*cos(c*t+a*pos.y);pos.z+=curv*sin(c*t+a*pos.x)+t*b;",
+          " pos.z=abs(pos.z);return pos;}",
+          "void main(){",
+          " vec3 v=uDepth*(2.*fract(warp3d(position,iTime)+iShift)-1.);",
+          " vec3 q=v+vec3(0.,0.,-4.);", // points at z=-1, camera at z=3
+          // soft edges instead of step(): wrap happens at the cube face, where r>=uDepth, so it is invisible
+          " transparency=smoothstep(uDepth,uDepth*.8,length(v))*smoothstep(.3,1.2,-q.z);",
+          " warmness=step(.75,fract(size*7.13));",
+          " gl_PointSize=size*uResY/1000./-q.z;",
+          " gl_Position=vec4(q.x*2.41421/uAspect,q.y*2.41421,0.,-q.z);}", // fov 45
+        ].join("\n");
+        var PT_FS = [
+          "precision mediump float;",
+          "varying float transparency,warmness;uniform float iAlpha;uniform vec3 uCool,uWarm;",
+          "void main(){vec3 c=mix(uCool*.8,uWarm*.8,warmness);",
+          " float tex=smoothstep(1.,.3,length(2.*gl_PointCoord-1.));",
+          " gl_FragColor=vec4(tex*c,tex*transparency*iAlpha);}",
+        ].join("\n");
+
+        function prog(vs, fs) {
+          var p = gl.createProgram();
+          [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(function (s) {
+            var sh = gl.createShader(s[0]);
+            gl.shaderSource(sh, s[1]);
+            gl.compileShader(sh);
+            if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(sh);
+            gl.attachShader(p, sh);
+          });
+          gl.linkProgram(p);
+          var u = {};
+          p.u = function (n) {
+            return n in u ? u[n] : (u[n] = gl.getUniformLocation(p, n));
+          };
+          return p;
+        }
+        function buf(data) {
+          var b = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, b);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+          return b;
+        }
+        function attr(p, name, b, n) {
+          var l = gl.getAttribLocation(p, name);
+          gl.bindBuffer(gl.ARRAY_BUFFER, b);
+          gl.enableVertexAttribArray(l);
+          gl.vertexAttribPointer(l, n, gl.FLOAT, false, 0, 0);
+          return l;
+        }
+
+        var bgP, ptP;
+        try {
+          bgP = prog(BG_VS, BG_FS);
+          ptP = prog(PT_VS, PT_FS);
+        } catch (e) {
+          return; // shader failed on this GPU: keep the plain background
+        }
+        var pos = [], sizes = [];
+        for (var i = 0; i < C.count; i++) {
+          pos.push(2 * Math.random() - 1, 2 * Math.random() - 1, 2 * Math.random() - 1);
+          sizes.push(25 + 25 * Math.random());
+        }
+        var triB = buf([-1, -1, 3, -1, -1, 3]),
+          posB = buf(pos),
+          sizeB = buf(sizes);
+
+        gl.useProgram(bgP);
+        gl.uniform3fv(bgP.u("uBg"), rgb(C.bg));
+        gl.uniform3fv(bgP.u("uFlameA"), rgb(C.flameA));
+        gl.uniform3fv(bgP.u("uFlameB"), rgb(C.flameB));
+        gl.uniform1f(bgP.u("uFlameAmt"), C.flameAmt);
+        gl.useProgram(ptP);
+        gl.uniform1f(ptP.u("uDepth"), C.depth);
+        gl.uniform3fv(ptP.u("uCool"), rgb(C.cool));
+        gl.uniform3fv(ptP.u("uWarm"), rgb(C.warm));
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE); // additive glow, no sorting needed
+
+        function resize() {
+          var dpr = Math.min(devicePixelRatio || 1, 1.5),
+            w = Math.round(cvs.clientWidth * dpr),
+            h = Math.round(cvs.clientHeight * dpr);
+          if (cvs.width === w && cvs.height === h) return;
+          cvs.width = w;
+          cvs.height = h;
+          gl.viewport(0, 0, w, h);
+          gl.useProgram(bgP);
+          gl.uniform2f(bgP.u("uRes"), w, h);
+          gl.useProgram(ptP);
+          gl.uniform1f(ptP.u("uAspect"), w / h);
+          gl.uniform1f(ptP.u("uResY"), h);
+        }
+
+        function draw(t, alpha) {
+          resize();
+          gl.disable(gl.BLEND);
+          gl.useProgram(bgP);
+          var l0 = attr(bgP, "p", triB, 2);
+          gl.uniform1f(bgP.u("iTime"), t);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          gl.disableVertexAttribArray(l0);
+
+          gl.enable(gl.BLEND);
+          gl.useProgram(ptP);
+          var l1 = attr(ptP, "position", posB, 3),
+            l2 = attr(ptP, "size", sizeB, 1);
+          gl.uniform1f(ptP.u("iTime"), t);
+          gl.uniform3f(ptP.u("iShift"), 0, 0, (t * C.drift) % 1); // fract() is 1-periodic, so % 1 is exact
+          gl.uniform1f(ptP.u("iAlpha"), alpha);
+          gl.drawArrays(gl.POINTS, 0, C.count);
+          gl.disableVertexAttribArray(l1);
+          gl.disableVertexAttribArray(l2);
+        }
+
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          draw(0, C.alpha);
+          addEventListener("resize", function () {
+            draw(0, C.alpha);
+          });
+          return;
+        }
+
+        var start = performance.now(),
+          last = start,
+          t = 0;
+        (function frame(now) {
+          // clamp dt so returning to a background tab doesn't jump the field
+          t += Math.min(now - last, 50) / 1000;
+          last = now;
+          var k = Math.min((now - start) / 2200, 1);
+          draw(t, k * k * k * (k * (k * 6 - 15) + 10) * C.alpha);
+          requestAnimationFrame(frame);
+        })(start);
       })();
     </script>
   </body>
