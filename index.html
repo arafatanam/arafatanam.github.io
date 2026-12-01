@@ -1321,7 +1321,7 @@
                 class="obj-stage"
                 id="obj"
                 role="img"
-                aria-label="Dots shaping into a brain, a neural network, a phone and a browser"
+                aria-label="Dots shaping into a browser, a phone, a brain and a neural network"
               >
                 <canvas></canvas>
               </div>
@@ -2242,7 +2242,7 @@
         var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches,
           fine = matchMedia("(hover: hover) and (pointer: fine)").matches,
           N = innerWidth < 700 ? 9000 : 15000,
-          NAMES = ["Medical imaging", "Neural networks", "Mobile apps", "Web apps"];
+          NAMES = ["Web apps", "Mobile apps", "Medical imaging", "Neural networks"];
 
         // ---- shape builders (model units, about -0.9..0.9) ----
         var L;
@@ -2533,7 +2533,7 @@
           gl.enableVertexAttribArray(l);
           gl.vertexAttribPointer(l, n, gl.FLOAT, false, 0, 0);
         }
-        [brain, network, phone, browser].forEach(function (fn, i) {
+        [browser, phone, brain, network].forEach(function (fn, i) {
           attr("s" + i, build(fn), 4);
         });
         var rnd = new Float32Array(N);
